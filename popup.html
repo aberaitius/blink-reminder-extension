@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 320px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+      color: #1a1a2e;
+      background: #f8f9fc;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #2d6cdf 0%, #1a4fa0 100%);
+      color: #fff;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header svg { flex-shrink: 0; }
+
+    .header h1 {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .header p {
+      font-size: 11px;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      background: #fff;
+      border-bottom: 1px solid #e8eaed;
+    }
+
+    .toggle-label {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      cursor: pointer;
+    }
+
+    .switch input {
+      position: absolute;
+      width: 44px;
+      height: 24px;
+      opacity: 0;
+      cursor: pointer;
+      z-index: 2;
+      margin: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #ccc;
+      border-radius: 24px;
+      transition: background 0.2s;
+      pointer-events: none;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.2s;
+    }
+
+    .switch input:checked + .slider { background: #4CAF50; }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    .settings {
+      padding: 12px 16px;
+    }
+
+    .setting-group {
+      margin-bottom: 14px;
+    }
+
+    .setting-group .setting-label {
+      display: block;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: #444;
+    }
+
+    .setting-group .hint {
+      font-size: 11px;
+      color: #888;
+      margin-top: 3px;
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .range-row input[type="range"] {
+      flex: 1;
+      accent-color: #2d6cdf;
+    }
+
+    .range-value {
+      min-width: 40px;
+      text-align: right;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: #2d6cdf;
+    }
+
+    select {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid #d0d4da;
+      border-radius: 6px;
+      font-size: 13px;
+      background: #fff;
+      color: #1a1a2e;
+    }
+
+    .actions {
+      padding: 0 16px 14px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    .btn:hover { opacity: 0.85; }
+
+    .btn-save {
+      background: #2d6cdf;
+      color: #fff;
+    }
+
+    .btn-test {
+      background: #e8eef8;
+      color: #2d6cdf;
+    }
+
+    .science-box {
+      margin: 0 16px 14px;
+      padding: 10px 12px;
+      background: #eef4ff;
+      border-radius: 8px;
+      border-left: 3px solid #2d6cdf;
+    }
+
+    .science-box h3 {
+      font-size: 11px;
+      font-weight: 700;
+      color: #2d6cdf;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .science-box p {
+      font-size: 11px;
+      color: #555;
+      line-height: 1.5;
+    }
+
+    .status-bar {
+      padding: 10px 16px;
+      text-align: center;
+      font-size: 11px;
+      color: #888;
+      border-top: 1px solid #e8eaed;
+    }
+
+    .status-bar strong { color: #4CAF50; }
+
+    .saved-msg {
+      text-align: center;
+      padding: 0 16px 10px;
+      font-size: 11px;
+      color: #4CAF50;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .saved-msg.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+      <circle cx="16" cy="16" r="14" fill="rgba(255,255,255,0.15)"/>
+      <ellipse cx="16" cy="16" rx="10" ry="6" stroke="#fff" stroke-width="2" fill="none"/>
+      <circle cx="16" cy="16" r="3" fill="#fff"/>
+    </svg>
+    <div>
+      <h1>Blink Reminder</h1>
+      <p>Protect your eyes with gentle beep reminders</p>
+    </div>
+  </div>
+
+  <div class="toggle-row">
+    <span class="toggle-label">Reminders</span>
+    <div class="switch">
+      <input type="checkbox" id="enabled" checked>
+      <span class="slider"></span>
+    </div>
+  </div>
+
+  <div class="settings">
+    <div class="setting-group">
+      <span class="setting-label">Reminder Interval</span>
+      <div class="range-row">
+        <input type="range" id="interval" min="5" max="60" step="5" value="20">
+        <span class="range-value" id="interval-value">20 min</span>
+      </div>
+      <div class="hint">Studies recommend every 20 min (20-20-20 rule)</div>
+    </div>
+
+    <div class="setting-group">
+      <span class="setting-label">Beep Volume</span>
+      <div class="range-row">
+        <input type="range" id="volume" min="0.1" max="1" step="0.1" value="0.5">
+        <span class="range-value" id="volume-value">50%</span>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <span class="setting-label">Beep Style</span>
+      <select id="beep-style">
+        <option value="gentle">Gentle (880 Hz, 2 beeps)</option>
+        <option value="soft">Soft chime (660 Hz, 1 beep)</option>
+        <option value="alert">Alert (1047 Hz, 3 beeps)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-save" id="save-btn">Save</button>
+    <button class="btn btn-test" id="test-btn">Test Beep</button>
+  </div>
+
+  <div class="saved-msg" id="saved-msg">Settings saved &mdash; timer restarted!</div>
+
+  <div class="science-box">
+    <h3>The 20/20/20 Rule</h3>
+    <p>To help alleviate digital eye strain, follow the 20/20/20 rule; take a 20-second break to view something 20 feet away every 20 minutes.</p>
+  </div>
+
+  <div class="status-bar" id="status">
+    <strong>Active</strong> &mdash; next reminder in <span id="countdown">20:00</span>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
